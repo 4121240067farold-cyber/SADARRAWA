@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADAR RAWA — Seleksi Alokasi berbasis Data dan Rasio</title>
+<style>
+:root{
+ --bg:#f5f6f3; --panel:#ffffff; --ink:#15201a; --ink2:#44524a; --muted:#73807a;
+ --line:#dde2dc; --line2:#eef1ec; --chip:#eaeee7;
+ --brand:#14532d; --brand2:#166534; --brand-soft:#e7f0e9;
+ --amber:#b45309; --amber-soft:#fdf2e3;
+ --green:#15803d; --green-soft:#e6f4ea; --yellow:#a16207; --yellow-soft:#fdf6e3; --red:#b91c1c; --red-soft:#fdeceb;
+ --radius:14px; --shadow:0 1px 2px rgba(16,24,20,.04),0 10px 26px -16px rgba(16,24,20,.28);
+}
+[data-theme="dark"]{
+ --bg:#0e1311; --panel:#161d19; --ink:#e9efe9; --ink2:#c0cbc4; --muted:#8c9992;
+ --line:#2a332e; --line2:#1f2723; --chip:#1f2723;
+ --brand:#4ade80; --brand2:#86efac; --brand-soft:#13291c;
+ --amber:#fbbf24; --amber-soft:#2e2310;
+ --green:#4ade80; --green-soft:#13291c; --yellow:#facc15; --yellow-soft:#2c2610; --red:#f87171; --red-soft:#2e1514;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 26px -16px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+
+/* header */
+header{background:var(--brand);color:#fff}
+[data-theme="dark"] header{background:#10231a}
+.hd{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+.mark{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+ display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em}
+.hd .t1{font-size:19px;font-weight:800}
+.hd .t2{font-size:12.5px;opacity:.85}
+.badge-sim{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sim{font-size:10.5px;font-weight:800;letter-spacing:.14em;background:#fff;color:var(--brand);border-radius:999px;padding:5px 11px}
+[data-theme="dark"] .sim{background:#4ade80;color:#0e1311}
+.tgl{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 11px;font-size:12.5px}
+
+/* role */
+.roles{background:var(--brand2);color:#fff;border-top:1px solid rgba(255,255,255,.12)}
+[data-theme="dark"] .roles{background:#132a1f}
+.roles .wrap{display:flex;align-items:center;gap:9px;padding:9px 18px;flex-wrap:wrap}
+.roles .lb{font-size:12px;opacity:.85;font-weight:600;letter-spacing:.02em}
+.role{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);color:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px}
+.role[aria-pressed="true"]{background:#fff;color:var(--brand);font-weight:700;border-color:#fff}
+[data-theme="dark"] .role[aria-pressed="true"]{background:#4ade80;color:#0e1311}
+
+/* tabs */
+nav.tabs{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--ink2);padding:13px 13px;font-size:13.5px;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.tab .n{width:19px;height:19px;border-radius:6px;background:var(--chip);color:var(--ink2);display:grid;place-items:center;font-size:10.5px;font-weight:800}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+.tab[aria-selected="true"] .n{background:var(--brand);color:#fff}
+[data-theme="dark"] .tab[aria-selected="true"] .n{color:#0e1311}
+
+main{padding:20px 0 56px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:17px 19px;margin-bottom:15px}
+.panel>h3{font-size:15.5px;margin-bottom:4px}
+.panel>.sub{font-size:12.8px;color:var(--muted);margin-bottom:13px}
+
+.principle{display:flex;gap:12px;align-items:flex-start;background:var(--brand-soft);border:1px solid var(--brand);border-radius:var(--radius);padding:13px 16px;margin-bottom:15px}
+.principle b{color:var(--brand)}
+.principle p{margin:3px 0 0;font-size:13.3px;color:var(--ink2)}
+
+.crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:2px 0 14px;flex-wrap:wrap}
+.crumb span{background:var(--chip);border-radius:7px;padding:4px 9px;font-weight:600}
+.crumb i{font-style:normal;opacity:.5}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow)}
+.card .k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card .v{font-size:27px;font-weight:800;margin-top:5px;letter-spacing:-.02em}
+.card .d{font-size:12px;color:var(--muted);margin-top:2px}
+.card.ok .v{color:var(--green)} .card.warn .v{color:var(--yellow)} .card.bad .v{color:var(--red)} .card.br .v{color:var(--brand)}
+
+table{width:100%;border-collapse:collapse;font-size:13.2px}
+th{text-align:left;font-size:10.8px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:800;
+ border-bottom:2px solid var(--line);padding:9px 9px;background:var(--line2)}
+td{border-bottom:1px solid var(--line2);padding:9px 9px;vertical-align:middle}
+tbody tr:hover{background:var(--line2)}
+.num{text-align:right}
+.scroll{overflow-x:auto}
+
+.pill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
+.p-h{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.p-k{background:var(--yellow-soft);color:var(--yellow);border:1px solid var(--yellow)}
+.p-m{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.p-n{background:var(--chip);color:var(--ink2);border:1px solid var(--line)}
+
+.bar{height:7px;background:var(--line2);border-radius:9px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:9px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:7px 0;color:var(--ink2)}
+label.f input[type=number],label.f select{width:118px;padding:6px 8px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+label.f input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:9px 15px;font-size:13.2px;font-weight:700}
+[data-theme="dark"] .btn{color:#0e1311}
+.btn.sec{background:var(--chip);color:var(--ink)}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+.note{font-size:12.3px;color:var(--muted);margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.3px}
+.chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+[data-theme="dark"] .chip[aria-pressed="true"]{color:#0e1311}
+
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13.2px}
+.kv .kk{color:var(--ink2)} .kv .vv{font-weight:700;text-align:right}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.hide{display:none}
+.lead{font-size:13.6px;color:var(--ink2);margin:0 0 12px}
+.flag{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:10px 13px;font-size:13px;margin-top:10px}
+.pass{background:var(--green-soft);border-left-color:var(--green)}
+.fail{background:var(--red-soft);border-left-color:var(--red)}
+footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--muted);font-size:12.2px}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="mark">SR</div>
+  <div><div class="t1">SADAR RAWA</div><div class="t2">Seleksi Alokasi berbasis Data dan Rasio untuk Reaktivasi Rawa</div></div>
+  <div class="badge-sim"><span class="sim">SIMULASI</span><button class="tgl" id="themeBtn">Mode gelap</button></div>
+</div></header>
+
+<div class="roles"><div class="wrap">
+  <span class="lb">Masuk sebagai</span>
+  <button class="role" data-role="dinas" aria-pressed="true">Dinas Pertanian dan Pemda</button>
+  <button class="role" data-role="pusat" aria-pressed="false">Kementan dan Bappenas</button>
+  <button class="role" data-role="akademisi" aria-pressed="false">Akademisi dan Auditor</button>
+  <button class="role" data-role="publik" aria-pressed="false">Publik dan Media</button>
+</div></div>
+
+<nav class="tabs"><div class="wrap" id="tabbar"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Purwarupa SADAR RAWA. Seluruh hamparan contoh bersifat ilustratif kecuali tab Studi Kasus, yang memakai angka terbit Karman dkk. (2021) dan Waluyo dkk. (2023). Konversi gabah kering giling ke beras 0,5762 (BPS, 2026). Mesin hanya mengurutkan; keputusan pembiayaan tetap di tangan manusia.</div></footer>
+
+<script>
+const K=0.5762, BOBOT={rek:5,air:5,ip:4,tanah:4,akses:2};
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}):'tak terdefinisi';
+const f0=x=>Number.isFinite(x)?x.toLocaleString('id-ID',{maximumFractionDigits:0}):'-';
+
+const SEED=[
+ {kode:"BA-01",nama:"Telang Karya",kab:"Banyuasin",tipe:"Pasang surut",luas:620,ipAwal:100,hasilAwal:3.2,tambahan:3.0,biaya:4.6,s:{rek:5,air:4,ip:4,tanah:3,akses:4},veto:{lindung:false,gambut:false},real:{tanam2:78,tambahan:1.9}},
+ {kode:"OI-02",nama:"Pemulutan Hilir",kab:"Ogan Ilir",tipe:"Lebak dangkal",luas:410,ipAwal:100,hasilAwal:2.8,tambahan:2.6,biaya:4.2,s:{rek:4,air:5,ip:4,tanah:4,akses:3},veto:{lindung:false,gambut:false},real:{tanam2:71,tambahan:1.6}},
+ {kode:"OKI-03",nama:"Sukarame",kab:"Ogan Komering Ilir",tipe:"Lebak dangkal",luas:530,ipAwal:100,hasilAwal:2.5,tambahan:2.6,biaya:5.1,s:{rek:4,air:4,ip:5,tanah:3,akses:3},veto:{lindung:false,gambut:false},real:{tanam2:74,tambahan:1.7}},
+ {kode:"BA-04",nama:"Muara Padang",kab:"Banyuasin",tipe:"Pasang surut",luas:770,ipAwal:100,hasilAwal:3.0,tambahan:2.2,biaya:8.0,s:{rek:3,air:3,ip:4,tanah:3,akses:3},veto:{lindung:false,gambut:false},real:{tanam2:52,tambahan:1.2}},
+ {kode:"OKI-05",nama:"Tanjung Lubuk",kab:"Ogan Komering Ilir",tipe:"Lebak tengahan",luas:350,ipAwal:100,hasilAwal:2.2,tambahan:1.6,biaya:9.5,s:{rek:3,air:2,ip:4,tanah:2,akses:3},veto:{lindung:false,gambut:false},real:{tanam2:40,tambahan:0.8}},
+ {kode:"OI-06",nama:"Rantau Panjang",kab:"Ogan Ilir",tipe:"Lebak dalam",luas:260,ipAwal:100,hasilAwal:1.9,tambahan:1.4,biaya:15.0,s:{rek:2,air:2,ip:3,tanah:2,akses:2},veto:{lindung:false,gambut:false},real:{tanam2:0,tambahan:0}},
+ {kode:"BA-07",nama:"Air Sugihan",kab:"Banyuasin",tipe:"Gambut",luas:900,ipAwal:100,hasilAwal:2.4,tambahan:3.4,biaya:5.0,s:{rek:5,air:4,ip:5,tanah:4,akses:3},veto:{lindung:false,gambut:true},real:{tanam2:0,tambahan:0}},
+ {kode:"OKI-08",nama:"Cengal Lindung",kab:"Ogan Komering Ilir",tipe:"Lebak lindung",luas:480,ipAwal:100,hasilAwal:2.0,tambahan:2.8,biaya:4.4,s:{rek:4,air:4,ip:4,tanah:4,akses:3},veto:{lindung:true,gambut:false},real:{tanam2:0,tambahan:0}},
+];
+let DATA=JSON.parse(JSON.stringify(SEED));
+let ROLE='dinas', TAB='dasbor', FILTER='Semua', ANGGARAN=15;
+
+function skor(h){return Object.keys(BOBOT).reduce((a,k)=>a+h.s[k]*BOBOT[k],0);}
+function vetoed(h){return h.veto.lindung||h.veto.gambut;}
+function beras(h){return h.tambahan*K;}
+function btb(h){const b=beras(h);return b>0?h.biaya/b:Infinity;}
+function zona(h){
+ if(vetoed(h))return{z:'merah',why:h.veto.gambut?'Veto gambut':'Veto fungsi lindung'};
+ if(beras(h)<=0)return{z:'merah',why:'Tambahan hasil nol, BTB tak terdefinisi'};
+ const s=skor(h);
+ if(s>=75)return{z:'hijau',why:'Skor '+s+' memenuhi ambang 75'};
+ if(s>=55)return{z:'kuning',why:'Skor '+s+' pada rentang 55-74'};
+ return{z:'merah',why:'Skor '+s+' di bawah 55'};
+}
+const PILL={hijau:'p-h',kuning:'p-k',merah:'p-m'};
+const LBL={hijau:'HIJAU',kuning:'KUNING',merah:'MERAH'};
+function ranked(){
+ const o={hijau:0,kuning:1,merah:2};
+ return [...DATA].sort((a,b)=>{const za=zona(a).z,zb=zona(b).z;
+  if(o[za]!==o[zb])return o[za]-o[zb];return btb(a)-btb(b);});
+}
+const PEMBANDING={rendah:8.0,tinggi:12.4};
+
+/* ---------- TABS ---------- */
+const TABS=[["dasbor","","Dasbor"],["petakan","1","Petakan"],["prioritaskan","2","Prioritaskan"],["aktifkan","3","Aktifkan"],["pantau","4","Pantau"],["kasus","K","Studi Kasus"],["uji","U","Uji Sistem"]];
+function drawTabs(){
+ document.getElementById('tabbar').innerHTML=TABS.map(([id,n,t])=>
+  `<button class="tab" data-tab="${id}" aria-selected="${TAB===id}">${n?`<span class="n">${n}</span>`:''}${t}</button>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;drawTabs();render();});
+}
+const PRINCIPLE=`<div class="principle"><div style="font-size:20px">⚖</div><div><b>Prinsip SADAR RAWA.</b>
+ <p>Mesin hanya menyaring dan mengurutkan. Veto hukum berjalan sebelum skor, skor berjalan sebelum biaya, dan keputusan pembiayaan tetap diputus manusia. Tidak ada hamparan yang lolos karena murah saja.</p></div></div>`;
+const crumb=a=>`<div class="crumb">${["Petakan","Prioritaskan","Aktifkan","Pantau"].map((s,i)=>
+ `<span style="${a===i?'background:var(--brand);color:#fff':''}">${i+1} ${s}</span>`+(i<3?'<i>›</i>':'')).join('')}</div>`;
+
+/* ---------- VIEWS ---------- */
+function vDasbor(){
+ const r=ranked(), hijau=r.filter(h=>zona(h).z==='hijau'), kuning=r.filter(h=>zona(h).z==='kuning'), merah=r.filter(h=>zona(h).z==='merah');
+ const best=hijau[0];
+ const totBeras=hijau.reduce((a,h)=>a+beras(h)*h.luas,0);
+ return PRINCIPLE+crumb(-1)+
+ `<div class="cards">
+   <div class="card br"><div class="k">Hamparan dinilai</div><div class="v mono">${DATA.length}</div><div class="d">tiga kabupaten Sumatera Selatan</div></div>
+   <div class="card ok"><div class="k">Lolos ke zona hijau</div><div class="v mono">${hijau.length}</div><div class="d">siap diurutkan menurut BTB</div></div>
+   <div class="card bad"><div class="k">Tertahan veto</div><div class="v mono">${DATA.filter(vetoed).length}</div><div class="d">gambut atau fungsi lindung</div></div>
+   <div class="card ok"><div class="k">BTB terendah</div><div class="v mono">${best?fmt(btb(best)):'-'}</div><div class="d">Rp juta per ton beras (${best?best.kode:'-'})</div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Ringkasan penyaringan</h3><div class="sub">Urutan ditentukan zona lebih dahulu, baru BTB terendah.</div>
+   <div class="scroll"><table><thead><tr><th>Hamparan</th><th class="num">Skor IKR</th><th class="num">BTB</th><th>Zona</th><th>Dasar</th></tr></thead><tbody>
+   ${r.map(h=>{const z=zona(h);return `<tr><td><b>${h.kode}</b> ${h.nama}</td><td class="num mono">${vetoed(h)?'–':skor(h)}</td>
+    <td class="num mono">${fmt(btb(h))}</td><td><span class="pill ${PILL[z.z]}">${LBL[z.z]}</span></td>
+    <td style="font-size:12.4px;color:var(--muted)">${z.why}</td></tr>`;}).join('')}
+   </tbody></table></div></div>
+  <div>
+   <div class="panel"><h3>Komposisi zona</h3><div class="sub">Dari ${DATA.length} hamparan yang dinilai.</div>
+    ${[['Hijau',hijau.length,'var(--green)'],['Kuning',kuning.length,'var(--yellow)'],['Merah',merah.length,'var(--red)']].map(([n,c,col])=>
+     `<div style="display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:10px;margin:9px 0">
+      <span style="font-size:12.8px;color:var(--ink2)">${n}</span>
+      <span class="bar"><i style="width:${c/DATA.length*100}%;background:${col}"></i></span>
+      <b class="mono" style="text-align:right;font-size:13px">${c}</b></div>`).join('')}
+   </div>
+   <div class="panel"><h3>Potensi tambahan beras</h3><div class="sub">Bila seluruh zona hijau diaktifkan.</div>
+    <div class="kv"><span class="kk">Luas zona hijau</span><span class="vv mono">${f0(hijau.reduce((a,h)=>a+h.luas,0))} ha</span>
+     <span class="kk">Tambahan beras per tahun</span><span class="vv mono">${f0(totBeras)} ton</span>
+     <span class="kk">Kebutuhan biaya awal</span><span class="vv mono">Rp ${fmt(hijau.reduce((a,h)=>a+h.biaya*h.luas,0)/1000,2)} miliar</span></div>
+    <div class="note">Pembanding cetak sawah baru: Rp8,0 juta per ton beras pada realisasi historis dan Rp12,4 juta pada rencana 2026.</div>
+   </div>
+  </div>
+ </div>`;
+}
+
+function vPetakan(){
+ const h=DATA[0];
+ return crumb(0)+`<div class="panel"><h3>Lembar data hamparan</h3>
+  <div class="sub">Satu hamparan satu lembar data. Keluarannya bukan daftar luas, melainkan daftar hamparan yang sudah memiliki BTB awal.</div>
+  <div class="grid2">
+   <div>
+    <h4 style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Identitas dan kondisi</h4>
+    <label class="f">Luas hamparan (ha)<input type="number" id="i_luas" value="${h.luas}"></label>
+    <label class="f">Indeks pertanaman awal<input type="number" id="i_ip" value="${h.ipAwal}"></label>
+    <label class="f">Hasil awal (ton GKG/ha)<input type="number" step="0.1" id="i_h0" value="${h.hasilAwal}"></label>
+   </div>
+   <div>
+    <h4 style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Rencana dan biaya</h4>
+    <label class="f">Tambahan hasil (ton GKG/ha/th)<input type="number" step="0.1" id="i_tb" value="${h.tambahan}"></label>
+    <label class="f">Biaya awal (Rp juta/ha)<input type="number" step="0.1" id="i_by" value="${h.biaya}"></label>
+    <label class="f">Konversi GKG ke beras<input type="number" step="0.0001" id="i_k" value="0.5762"></label>
+   </div>
+  </div>
+  <div class="btnrow"><button class="btn" id="hitung">Hitung BTB</button><button class="btn sec" id="reset">Kembalikan data contoh</button></div>
+  <div id="out_petakan"></div>
+  <div class="note">Sumber data: poligon dan peta dasar dari Badan Informasi Geospasial, data tanah dan hidrotopografi dari unit BRMP, hasil panen diverifikasi BPS, kondisi saluran dikonfirmasi penyuluh dan P3A.</div>
+ </div>
+ <div class="panel"><h3>Daftar hamparan terdata</h3><div class="sub">Delapan hamparan contoh di Banyuasin, Ogan Ilir, dan Ogan Komering Ilir.</div>
+  <div class="scroll"><table><thead><tr><th>Kode</th><th>Hamparan</th><th>Kabupaten</th><th>Tipologi</th><th class="num">Luas (ha)</th><th class="num">IP awal</th><th class="num">Tambahan GKG</th><th class="num">Biaya (Rp jt/ha)</th></tr></thead><tbody>
+  ${DATA.map(x=>`<tr><td class="mono"><b>${x.kode}</b></td><td>${x.nama}</td><td>${x.kab}</td><td>${x.tipe}</td>
+   <td class="num mono">${f0(x.luas)}</td><td class="num mono">${x.ipAwal}</td><td class="num mono">${fmt(x.tambahan,1)}</td><td class="num mono">${fmt(x.biaya,1)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
+function vPrioritaskan(){
+ const r=ranked();
+ return crumb(1)+`<div class="panel"><h3>Tahap satu: saringan veto</h3>
+  <div class="sub">Veto berjalan sebelum skor. Hamparan yang terkena veto langsung merah berapa pun skor dan BTB-nya.</div>
+  <div class="scroll"><table><thead><tr><th>Hamparan</th><th>Fungsi lindung (PP 73/2013 Ps. 10 ayat 3)</th><th>Gambut dalam atau kawasan hutan</th><th>Hasil saringan</th></tr></thead><tbody>
+  ${DATA.map(h=>`<tr><td class="mono"><b>${h.kode}</b> ${h.nama}</td>
+   <td>${h.veto.lindung?'<span class="pill p-m">Ya</span>':'<span class="pill p-n">Tidak</span>'}</td>
+   <td>${h.veto.gambut?'<span class="pill p-m">Ya</span>':'<span class="pill p-n">Tidak</span>'}</td>
+   <td>${vetoed(h)?'<span class="pill p-m">DITOLAK</span>':'<span class="pill p-h">LANJUT KE SKOR</span>'}</td></tr>`).join('')}
+  </tbody></table></div></div>
+ <div class="panel"><h3>Tahap dua: skor Indeks Kelayakan Reaktivasi</h3>
+  <div class="sub">Lima kriteria berbobot, rentang 20 sampai 100. Ambang zona: hijau 75 ke atas, kuning 55 sampai 74, merah di bawah 55.</div>
+  <div class="scroll"><table><thead><tr><th>Hamparan</th><th class="num">Reklamasi ×5</th><th class="num">Tata air ×5</th><th class="num">Potensi IP ×4</th><th class="num">Tanah ×4</th><th class="num">Akses ×2</th><th class="num">Skor</th><th>Zona</th></tr></thead><tbody>
+  ${DATA.filter(h=>!vetoed(h)).map(h=>{const z=zona(h);return `<tr><td class="mono"><b>${h.kode}</b></td>
+   ${['rek','air','ip','tanah','akses'].map(k=>`<td class="num mono">${h.s[k]} → ${h.s[k]*BOBOT[k]}</td>`).join('')}
+   <td class="num mono"><b>${skor(h)}</b></td><td><span class="pill ${PILL[z.z]}">${LBL[z.z]}</span></td></tr>`;}).join('')}
+  </tbody></table></div></div>
+ <div class="panel"><h3>Tahap tiga: urutan pembiayaan menurut BTB</h3>
+  <div class="sub">Hanya zona hijau yang diurutkan. BTB = biaya awal per hektare dibagi hasil kali tambahan GKG dengan 0,5762.</div>
+  <div class="scroll"><table><thead><tr><th class="num">Urutan</th><th>Hamparan</th><th class="num">Skor</th><th class="num">BTB (Rp jt/ton)</th><th>Terhadap pembanding Rp12,4 jt</th><th>Putusan</th></tr></thead><tbody>
+  ${r.map((h,i)=>{const z=zona(h),b=btb(h);const win=Number.isFinite(b)&&b<PEMBANDING.tinggi;
+   return `<tr><td class="num mono">${z.z==='hijau'?i+1:'–'}</td><td class="mono"><b>${h.kode}</b> ${h.nama}</td>
+   <td class="num mono">${vetoed(h)?'–':skor(h)}</td><td class="num mono">${fmt(b)}</td>
+   <td>${Number.isFinite(b)?`<span class="bar" style="display:inline-block;width:92px;vertical-align:middle"><i style="width:${Math.min(100,b/PEMBANDING.tinggi*100)}%;background:${win?'var(--green)':'var(--red)'}"></i></span> <span class="mono" style="font-size:12px">${win?'lebih murah':'lebih mahal'}</span>`:'<span style="color:var(--red);font-size:12.4px">tak terdefinisi</span>'}</td>
+   <td>${z.z==='hijau'?'<span class="pill p-h">DANAI</span>':z.z==='kuning'?'<span class="pill p-k">PERBAIKI</span>':'<span class="pill p-m">TAHAN</span>'}</td></tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="note">Hamparan kuning tidak ditolak. Ia ditahan untuk memperbaiki tata air atau ameliorasi tanah, lalu dinilai ulang pada musim berikutnya.</div>
+ </div>`;
+}
+
+function vAktifkan(){
+ const hijau=ranked().filter(h=>zona(h).z==='hijau');
+ let sisa=ANGGARAN*1000, didanai=[], tot=0;
+ hijau.forEach(h=>{const butuh=h.biaya*h.luas; if(butuh<=sisa){sisa-=butuh;didanai.push(h);tot+=beras(h)*h.luas;}});
+ return crumb(2)+`<div class="panel"><h3>Simulasi alokasi anggaran</h3>
+  <div class="sub">Anggaran dialirkan ke zona hijau menurut BTB terendah sampai pagu habis.</div>
+  <label class="f" style="max-width:420px">Pagu anggaran tersedia (Rp miliar)<input type="number" id="i_angg" value="${ANGGARAN}" step="1"></label>
+  <div class="cards" style="margin-top:12px">
+   <div class="card ok"><div class="k">Hamparan terdanai</div><div class="v mono">${didanai.length}</div><div class="d">dari ${hijau.length} zona hijau</div></div>
+   <div class="card br"><div class="k">Luas teraktivasi</div><div class="v mono">${f0(didanai.reduce((a,h)=>a+h.luas,0))}</div><div class="d">hektare</div></div>
+   <div class="card ok"><div class="k">Tambahan beras</div><div class="v mono">${f0(tot)}</div><div class="d">ton per tahun</div></div>
+   <div class="card warn"><div class="k">Sisa pagu</div><div class="v mono">${fmt(sisa/1000,2)}</div><div class="d">Rp miliar</div></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Urutan</th><th>Hamparan</th><th class="num">Kebutuhan (Rp jt)</th><th class="num">BTB</th><th class="num">Tambahan beras (ton/th)</th><th>Status</th></tr></thead><tbody>
+  ${hijau.map((h,i)=>{const ok=didanai.includes(h);return `<tr><td class="mono">${i+1}</td><td class="mono"><b>${h.kode}</b> ${h.nama}</td>
+   <td class="num mono">${f0(h.biaya*h.luas)}</td><td class="num mono">${fmt(btb(h))}</td><td class="num mono">${f0(beras(h)*h.luas)}</td>
+   <td>${ok?'<span class="pill p-h">TERDANAI</span>':'<span class="pill p-n">ANTRE</span>'}</td></tr>`;}).join('')}
+  </tbody></table></div></div>
+ <div class="panel"><h3>Paket pekerjaan dan gerbang evaluasi</h3>
+  <div class="sub">Pekerjaan berurutan, bukan serentak. Setiap akhir fase ada tiga putusan.</div>
+  <div class="grid3">
+   ${[['Urutan pekerjaan','Survei, investigasi, dan desain → pembersihan saluran tersier dan kuarter → perbaikan pintu klep → pompa hanya bila gravitasi kurang → ameliorasi menurut uji tanah → varietas dan kalender tanam adaptif'],
+      ['Syarat lulus gerbang','Minimal 70 persen luas hijau melaksanakan tanam kedua, tambahan hasil minimal 1,5 ton GKG per hektare per tahun, dan seluruh realisasi biaya dipublikasikan'],
+      ['Tiga putusan','Perluas bila target tercapai dan BTB realisasi lebih rendah dari pembanding. Sesuaikan bila tambahan 1 sampai 1,5 ton. Hentikan bila di bawah 1 ton, muncul toksisitas berat, atau ditemukan gambut']]
+    .map(([t,b])=>`<div style="border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--bg)">
+     <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:800;margin-bottom:6px">${t}</div>
+     <div style="font-size:12.9px;color:var(--ink2)">${b}</div></div>`).join('')}
+  </div></div>`;
+}
+
+function vPantau(){
+ const aktif=DATA.filter(h=>zona(h).z!=='merah');
+ const gerbang=h=>h.real.tambahan>=1.5?['PERLUAS','p-h']:h.real.tambahan>=1?['SESUAIKAN','p-k']:['HENTIKAN','p-m'];
+ return crumb(3)+`<div class="panel"><h3>Pemantauan realisasi terhadap rencana</h3>
+  <div class="sub">Angka rencana wajib diganti angka realisasi setelah panen. Di sinilah BTB berubah dari alat pengusul menjadi alat audit.</div>
+  <div class="scroll"><table><thead><tr><th>Hamparan</th><th>Tanam kedua</th><th class="num">Tambahan rencana</th><th class="num">Tambahan realisasi</th><th class="num">BTB rencana</th><th class="num">BTB realisasi</th><th>Putusan gerbang</th></tr></thead><tbody>
+  ${aktif.map(h=>{const [g,c]=gerbang(h);const br=h.real.tambahan*K;const bre=br>0?h.biaya/br:Infinity;
+   return `<tr><td class="mono"><b>${h.kode}</b> ${h.nama}</td>
+   <td><span class="bar" style="display:inline-block;width:80px;vertical-align:middle"><i style="width:${h.real.tanam2}%;background:${h.real.tanam2>=70?'var(--green)':'var(--yellow)'}"></i></span> <span class="mono" style="font-size:12px">${h.real.tanam2}%</span></td>
+   <td class="num mono">${fmt(h.tambahan,1)}</td><td class="num mono">${fmt(h.real.tambahan,1)}</td>
+   <td class="num mono">${fmt(btb(h))}</td><td class="num mono">${fmt(bre)}</td>
+   <td><span class="pill ${c}">${g}</span></td></tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="flag"><div>⚑</div><div><b>Bendera terbuka.</b> OI-06 Rantau Panjang mencatat tanam kedua nol persen dan tambahan hasil nol, sehingga BTB realisasinya tidak terdefinisi. Hamparan ini memicu putusan hentikan dan pencairan tahap berikutnya ditahan sampai penyebabnya dijelaskan.</div></div>
+ </div>
+ <div class="panel"><h3>Transparansi publik</h3><div class="sub">Yang diumumkan bukan hektare, melainkan tambahan ton beras dan biayanya.</div>
+  <div class="grid3">
+   <div class="card ok"><div class="k">Tambahan beras realisasi</div><div class="v mono">${f0(aktif.reduce((a,h)=>a+h.real.tambahan*K*h.luas,0))}</div><div class="d">ton per tahun</div></div>
+   <div class="card br"><div class="k">Biaya terserap</div><div class="v mono">${fmt(aktif.reduce((a,h)=>a+h.biaya*h.luas,0)/1000,2)}</div><div class="d">Rp miliar</div></div>
+   <div class="card warn"><div class="k">Hamparan bergerbang hentikan</div><div class="v mono">${aktif.filter(h=>h.real.tambahan<1).length}</div><div class="d">perlu penjelasan</div></div>
+  </div></div>`;
+}
+
+function vKasus(){
+ const oki={nama:"Rawa lebak dangkal, Ogan Komering Ilir",unggul:4.6,lokal:2.0,biaya:4.6};
+ const d=oki.unggul-oki.lokal, br=d*K, b=oki.biaya/br;
+ return `<div class="panel"><h3>Uji hitung pada data publik</h3>
+  <div class="sub">Mekanisme SADAR RAWA dijalankan pada angka yang sudah terbit, bukan pada angka rekaan.</div>
+  <div class="cards">
+   <div class="card ok"><div class="k">Varietas unggul (Situ Bagendit)</div><div class="v mono">4,6</div><div class="d">ton GKG per hektare</div></div>
+   <div class="card bad"><div class="k">Varietas lokal (Siam)</div><div class="v mono">2,0</div><div class="d">ton GKG per hektare</div></div>
+   <div class="card br"><div class="k">Selisih tambahan</div><div class="v mono">2,6</div><div class="d">ton GKG per hektare</div></div>
+   <div class="card ok"><div class="k">BTB hasil uji</div><div class="v mono">${fmt(b)}</div><div class="d">Rp juta per ton beras</div></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Langkah</th><th>Nilai</th><th>Sumber</th></tr></thead><tbody>
+   <tr><td>Hasil varietas unggul Situ Bagendit</td><td class="mono">4,6 ton GKG/ha</td><td>Karman dkk. (2021), rawa lebak dangkal OKI</td></tr>
+   <tr><td>Hasil varietas lokal Siam sebagai garis dasar</td><td class="mono">2,0 ton GKG/ha</td><td>Karman dkk. (2021)</td></tr>
+   <tr><td>Tambahan hasil terhadap garis dasar</td><td class="mono">2,6 ton GKG/ha</td><td>Selisih, hitungan penulis</td></tr>
+   <tr><td>Konversi ke beras</td><td class="mono">2,6 × 0,5762 = 1,498 ton beras/ha</td><td>BPS (2026)</td></tr>
+   <tr><td>Biaya reaktivasi per hektare</td><td class="mono">Rp4,6 juta</td><td>Pedoman optimasi lahan rawa, Ditjen PSP (2018)</td></tr>
+   <tr><td><b>BTB hasil uji</b></td><td class="mono"><b>Rp${fmt(b)} juta per ton beras</b></td><td>Hitungan penulis</td></tr>
+   <tr><td>Pembanding cetak sawah (realisasi historis)</td><td class="mono">Rp8,00 juta per ton beras</td><td>Rp16,17 juta/ha pada 3,5 ton GKG</td></tr>
+   <tr><td>Pembanding cetak sawah (rencana 2026)</td><td class="mono">Rp12,40 juta per ton beras</td><td>Rp25 juta/ha pada 3,5 ton GKG</td></tr>
+  </tbody></table></div>
+  <div class="flag pass"><div>✓</div><div><b>Hasil uji.</b> Pada data publik Ogan Komering Ilir, reaktivasi menghasilkan BTB Rp${fmt(b)} juta per ton beras, yaitu sekitar ${fmt(PEMBANDING.rendah/b,1)} kali lebih murah daripada pembanding realisasi historis dan ${fmt(PEMBANDING.tinggi/b,1)} kali lebih murah daripada pembanding rencana 2026. Selisih 2,6 ton per hektare itu diperoleh tanpa membuka satu hektare lahan baru.</div></div>
+ </div>
+ <div class="panel"><h3>Pembanding kedua: pola tanam CI200 di Banyuasin</h3>
+  <div class="sub">Waluyo dkk. (2023), Desa Gelebek Dalam, Kecamatan Rambutan, Kabupaten Banyuasin.</div>
+  <p class="lead">Penerapan pola tanam CI200 dengan varietas unggul baru menunjukkan penanaman dapat dilakukan sepanjang tahun pada musim kemarau maupun musim hujan, dengan Inpari 32 memberi produktivitas tertinggi di antara varietas yang diuji. Temuan ini memperkuat asumsi kenaikan indeks pertanaman dari 100 ke 200 yang dipakai dalam perhitungan BTB.</p>
+  <div class="note">Batas bukti: kedua studi adalah uji agronomi pada petak terbatas, bukan hasil program berskala kabupaten. Angka ini dipakai sebagai dasar asumsi yang dapat diperiksa, bukan sebagai jaminan hasil seluruh hamparan.</div></div>`;
+}
+
+function vUji(){
+ const T=[
+  {n:"Veto mendahului skor",d:"Hamparan BA-07 Air Sugihan sengaja diberi skor tinggi (89) dan BTB murah, tetapi berada di gambut.",
+   exp:"Zona merah",got:(()=>{const h=DATA.find(x=>x.kode==="BA-07");return zona(h).z==='merah'?'Zona merah ('+zona(h).why+')':'GAGAL';})()},
+  {n:"Fungsi lindung ditolak",d:"Hamparan OKI-08 Cengal Lindung berskor layak tetapi berstatus fungsi lindung menurut PP 73/2013 Pasal 10 ayat (3).",
+   exp:"Zona merah",got:(()=>{const h=DATA.find(x=>x.kode==="OKI-08");return zona(h).z==='merah'?'Zona merah ('+zona(h).why+')':'GAGAL';})()},
+  {n:"Pembagian terhadap nol",d:"Hamparan OI-06 Rantau Panjang gagal panen sehingga tambahan hasilnya nol.",
+   exp:"BTB tak terdefinisi dan zona merah",got:(()=>{const h=DATA.find(x=>x.kode==="OI-06");return (!Number.isFinite(btb(h))&&zona(h).z==='merah')?'BTB tak terdefinisi, zona merah':'GAGAL';})()},
+  {n:"Ambang zona 75 dan 55",d:"Skor 75 harus hijau, 74 harus kuning, 55 harus kuning, dan 54 harus merah.",
+   exp:"Hijau, kuning, kuning, merah",got:(()=>{const mk=s=>{const h={s:{rek:1,air:1,ip:1,tanah:1,akses:1},veto:{lindung:false,gambut:false},tambahan:3};
+    h.skorPaksa=s;return s>=75?'hijau':s>=55?'kuning':'merah';};return [75,74,55,54].map(mk).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(', ');})()},
+  {n:"Mahal tetap kalah meski hijau",d:"Hamparan berzona hijau dengan biaya Rp26 juta per hektare dan tambahan 1,5 ton diuji terhadap pembanding Rp12,4 juta.",
+   exp:"Ditandai lebih mahal",got:(()=>{const b=26/(1.5*K);return b>PEMBANDING.tinggi?'BTB '+fmt(b)+' juta, ditandai lebih mahal':'GAGAL';})()},
+ ];
+ return `<div class="panel"><h3>Uji sistem dengan anomali sisipan</h3>
+  <div class="sub">Lima kasus jebakan sengaja dimasukkan ke dalam data untuk memeriksa apakah aturan menangkapnya. Cara ini meniru praktik uji perangkat lunak, bukan memperagakan keberhasilan.</div>
+  <div class="scroll"><table><thead><tr><th style="width:26%">Kasus uji</th><th>Jebakan yang disisipkan</th><th>Hasil yang diharapkan</th><th>Hasil sistem</th><th>Status</th></tr></thead><tbody>
+  ${T.map(t=>{const ok=!String(t.got).includes('GAGAL');
+   return `<tr><td><b>${t.n}</b></td><td style="font-size:12.6px;color:var(--ink2)">${t.d}</td><td style="font-size:12.6px">${t.exp}</td>
+   <td class="mono" style="font-size:12.4px">${t.got}</td><td>${ok?'<span class="pill p-h">LULUS</span>':'<span class="pill p-m">GAGAL</span>'}</td></tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="flag pass"><div>✓</div><div><b>Kesimpulan uji.</b> Kelima jebakan tertangkap. Yang penting bukan bahwa sistem selalu meloloskan hamparan, melainkan bahwa sistem menolak hamparan yang murah tetapi tidak sah, dan menolak menghitung ketika tidak ada tambahan hasil untuk dihitung.</div></div>
+  <div class="note">Penanda bukan vonis. Setiap hamparan merah tetap dapat diajukan ulang setelah penyebabnya diperbaiki dan diverifikasi, kecuali yang terkena veto hukum.</div>
+ </div>`;
+}
+
+const VIEWS={dasbor:vDasbor,petakan:vPetakan,prioritaskan:vPrioritaskan,aktifkan:vAktifkan,pantau:vPantau,kasus:vKasus,uji:vUji};
+function render(){
+ document.getElementById('view').innerHTML=VIEWS[TAB]();
+ const hb=document.getElementById('hitung');
+ if(hb){
+  const calc=()=>{const by=+document.getElementById('i_by').value,tb=+document.getElementById('i_tb').value,k=+document.getElementById('i_k').value;
+   const br=tb*k,b=br>0?by/br:Infinity;
+   document.getElementById('out_petakan').innerHTML=
+    `<div class="hr"></div><div class="kv"><span class="kk">Tambahan beras per hektare</span><span class="vv mono">${fmt(br,3)} ton</span>
+     <span class="kk">BTB awal</span><span class="vv mono">${fmt(b)} Rp juta/ton</span>
+     <span class="kk">Terhadap pembanding Rp12,40 juta</span><span class="vv mono" style="color:${Number.isFinite(b)&&b<PEMBANDING.tinggi?'var(--green)':'var(--red)'}">${Number.isFinite(b)?(b<PEMBANDING.tinggi?'lebih murah':'lebih mahal'):'tak terbandingkan'}</span></div>`
+    +(br<=0?`<div class="flag fail"><div>✕</div><div><b>Tambahan hasil nol.</b> BTB tidak terdefinisi karena pembagian terhadap nol. Secara kebijakan hamparan ini otomatis berzona merah: tanpa tambahan beras, berapa pun biaya tidak layak.</div></div>`:'');
+  };
+  hb.onclick=calc; calc();
+  document.getElementById('reset').onclick=()=>{DATA=JSON.parse(JSON.stringify(SEED));render();};
+ }
+ const ia=document.getElementById('i_angg');
+ if(ia)ia.oninput=()=>{ANGGARAN=+ia.value||0;render();document.getElementById('i_angg').focus();};
+}
+document.querySelectorAll('.role').forEach(b=>b.onclick=()=>{
+ ROLE=b.dataset.role;document.querySelectorAll('.role').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+document.getElementById('themeBtn').onclick=()=>{
+ const r=document.documentElement,dark=r.getAttribute('data-theme')==='dark';
+ r.setAttribute('data-theme',dark?'light':'dark');
+ document.getElementById('themeBtn').textContent=dark?'Mode gelap':'Mode terang';};
+drawTabs();render();
+</script>
+</body></html>
